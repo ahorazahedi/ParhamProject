@@ -6,6 +6,7 @@ class Settings(BaseSettings):
 
     app_name: str = "ParhamProject API"
     cors_origins: list[str] = ["http://localhost:5173"]
+    database_url: str = "sqlite:///./data/app.db"
 
 
 settings = Settings()

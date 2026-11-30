@@ -21,3 +21,6 @@ build/
 
 # Claude local settings
 .claude/settings.local.json
+
+# Local SQLite database
+backend/data/

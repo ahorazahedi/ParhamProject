@@ -10,13 +10,16 @@ Remote: https://github.com/ahorazahedi/ParhamProject.git (default branch: `main`
 ParhamProject/
 ├── backend/    # API server: data access, business logic, auth
 ├── frontend/   # Dashboard UI: consumes the backend API only
+├── ARCHITECTURE.md
 └── CLAUDE.md
 ```
 
+**Read [ARCHITECTURE.md](ARCHITECTURE.md) before adding or moving code.** It defines where each part of the app lives (backend MVC layers, frontend feature folders, Redux/RTK Query usage) and step-by-step recipes for adding a backend resource or a frontend feature. Keep it updated when the structure changes.
+
 ## Tech stack
 
-- Backend: Python + FastAPI, managed with `uv` (`pyproject.toml` + `uv.lock`). Pydantic models for request/response schemas. Tests with `pytest`, lint/format with `ruff`. Database: TBD.
-- Frontend: React + TypeScript on Vite, managed with `npm` (`package.json` + `package-lock.json`). Tests with Vitest + Testing Library (jsdom), lint with oxlint. UI/chart library: TBD.
+- Backend: Python + FastAPI, MVC + services pattern, managed with `uv` (`pyproject.toml` + `uv.lock`). SQLite via SQLAlchemy 2.0, migrations with Alembic. Pydantic schemas as views. Tests with `pytest`, lint/format with `ruff`.
+- Frontend: React + TypeScript on Vite, managed with `npm` (`package.json` + `package-lock.json`). UI kit: shadcn/ui on Tailwind CSS v4. State: Redux Toolkit, server data via RTK Query. Tests with Vitest + Testing Library (jsdom), lint with oxlint. Chart library: TBD.
 
 ## Commands
 
@@ -27,13 +30,18 @@ ParhamProject/
 | Test | `uv run pytest` | `npm test` |
 | Lint/format | `uv run ruff check . && uv run ruff format .` | `npm run lint` |
 | Build | n/a | `npm run build` |
+| Migrations | `uv run alembic revision --autogenerate -m "msg"` then `uv run alembic upgrade head` | n/a |
+| Add UI component | n/a | `npx shadcn@latest add <name>` |
 
 ## Conventions
 
-- Backend code lives in `backend/app/` (`main.py` creates the FastAPI app; routes in `app/routers/`, schemas in `app/schemas/`). Tests in `backend/tests/`.
-- All API routes are prefixed with `/api`. Backend enables CORS for the frontend dev origin (`http://localhost:5173`), set via env.
-- Backend settings load from env / `backend/.env` via `app/config.py` (pydantic-settings).
-- Frontend reads the API base URL from `VITE_API_URL` (see `frontend/.env.example`). All API calls go through `frontend/src/api/client.ts`. Use function components and hooks only. Tests sit next to the component (`*.test.tsx`).
+Full layout and rules: [ARCHITECTURE.md](ARCHITECTURE.md). Short version:
+
+- Backend (`backend/app/`): models in `models/`, views (Pydantic schemas) in `views/`, controllers (routers) in `controllers/`, business logic in `services/`, settings and DB session in `core/`. Controllers stay thin; services hold logic; never return ORM objects.
+- All API routes are prefixed with `/api` (via `api_router` in `app/controllers/__init__.py`). CORS origins and `DATABASE_URL` come from env (`backend/.env`, see `.env.example`).
+- Frontend (`frontend/src/`): one folder per feature in `features/`; Redux store in `app/`; RTK Query base API in `services/api.ts`; shadcn components in `components/ui/` (CLI-generated, do not hand-edit); pages in `pages/`. Import with the `@/` alias.
+- Server data goes through RTK Query (`api.injectEndpoints`), never raw `fetch`. UI state goes in feature slices. Use `useAppDispatch` / `useAppSelector`.
+- Frontend reads the API base URL from `VITE_API_URL`. Use function components and hooks only. Tests sit next to the component (`*.test.tsx`).
 
 ## Rules
 
