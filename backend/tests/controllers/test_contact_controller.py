@@ -308,7 +308,6 @@ def test_list_search_blank_returns_all(client: TestClient):
     assert client.get(URL, params={"search": "   "}).json()["total"] == 1
 
 
-@pytest.mark.xfail(reason="BUG: '%' in search is not escaped and matches all contacts", strict=True)
 def test_list_search_percent_is_literal(client: TestClient):
     _create(client, "Alice")
     assert client.get(URL, params={"search": "%"}).json()["total"] == 0

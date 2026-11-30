@@ -12,8 +12,12 @@ def list_contacts(
     filters = []
     term = (search or "").strip()
     if term:
-        pattern = f"%{term}%"
-        filters.append(or_(Contact.first_name.ilike(pattern), Contact.phone_number.ilike(pattern)))
+        filters.append(
+            or_(
+                Contact.first_name.icontains(term, autoescape=True),
+                Contact.phone_number.icontains(term, autoescape=True),
+            )
+        )
     total = db.scalar(select(func.count()).select_from(Contact).where(*filters)) or 0
     stmt = (
         select(Contact)

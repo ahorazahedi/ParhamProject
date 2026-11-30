@@ -221,10 +221,6 @@ def test_search_sql_injection_is_literal(db: Session):
     assert contact_service.list_contacts(db, None, 1, 10)[1] == 1
 
 
-@pytest.mark.xfail(
-    reason="BUG: search does not escape LIKE wildcards; '%' matches every contact",
-    strict=True,
-)
 def test_search_percent_is_literal(db: Session):
     _make(db, "Alice")
     _make(db, "100%", "1234567")
@@ -232,10 +228,6 @@ def test_search_percent_is_literal(db: Session):
     assert (total, _names(items)) == (1, ["100%"])
 
 
-@pytest.mark.xfail(
-    reason="BUG: search does not escape LIKE wildcards; '_' matches any single char",
-    strict=True,
-)
 def test_search_underscore_is_literal(db: Session):
     _make(db, "Alice")
     _make(db, "a_b", "1234567")
